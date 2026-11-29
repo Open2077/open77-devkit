@@ -4897,9 +4897,9 @@ function Open77.heldItems.slots() end
 ---@return any reason reason on failure
 function Open77.http.listen(prefix, handler) end
 
---- Makes an outbound HTTP request; the same function as `PerformHttpRequest`.
+--- Makes an outbound HTTP request; callable table with `.await` and `PerformHttpRequest` compatibility.
 ---
---- Requires `http.request` **and** a server that enabled the bridge with an allow-list -- an empty list reaches nothing and redirects are never followed, so the list is the whole reachable surface. The request leaves the tick thread at once, the exchange runs on the thread pool, and the callback runs on the owning resource's own tick. The callback is `(status, body, headers, err)`, with `status = 0` when the exchange did not complete. A refused request still invokes the callback, so a script never waits on one.
+--- Requires `http.request` **and** a server that enabled the bridge with an allow-list -- an empty list reaches nothing and redirects are only followed when requested, so the list is the whole reachable surface. The request leaves the tick thread at once, the exchange runs on the thread pool, and the callback (or `.await`) runs on the owning resource's own tick. **Note:** `Open77.http.request` and the verb helpers (`get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `upload`, `download`) are **callable tables** (`setmetatable({ await = ... }, { __call = ... })`), so `type(Open77.http.request)` is `"table"`, not `"function"`. Called with a string first argument, it follows the FiveM `PerformHttpRequest` callback shape `(status, body, headers, err)` with `status = 0` when the exchange did not complete. A refused request still invokes the callback, so a script never waits on one.
 ---
 --- Permissions: http.request
 --- Since: 2.31.13+op77.45
@@ -7819,7 +7819,7 @@ function Open77.props.clear() end
 
 --- Creates an authoritative, replicated world prop.
 ---
---- Requires `world.props`. This is the **server** meaning of the name: the prop is owned by the creating resource, streamed per player rather than broadcast to a bucket, and visible to everyone in range. The identically named *client* function makes a local, unreplicated decoration instead. Definitions accept `model`, `position`, `yaw`, `scale` (a number or `{ x, y, z }`), `appearance`, `bucket`, `physics` (`static`, `kinematic`, `dynamic`, `none`), `collision`, `visible`, `kind` (`prop`, `light`, `effect`), `light`, `streamingRadius` (10 to 2000, default 120), `streamingHysteresis` (default 30) and `ttlMs` (0 for no expiry, seven days maximum). The registry holds 8,192 props, of which one resource may own 2,048. Ids are decimal strings; do not pass them through `tonumber`. Stable 156 accepts raw .mesh and .ent depot paths without an alias whitelist. Every observer needs the assets and dependencies mounted. Mesh loading is asynchronous; rendered stays false until ready. Raw .ent requires kind="prop" and retains its authored graph/appearance. Visual scale does not rescale collision. Attached props are non-blocking; collision=false keeps raw decorations non-solid after detach. Arbitrary gameplay/physics template families remain experimental. Existing alias and registered-model routing is preserved. See [model limits](/docs/props#model-and-collision-limits).
+--- Requires `world.props`. This is the **server** meaning of the name: the prop is owned by the creating resource, streamed per player rather than broadcast to a bucket, and visible to everyone in range. The identically named *client* function makes a local, unreplicated decoration instead. Definitions accept `model`, `position`, `yaw`, `pitch`, `roll` (degrees, canonical REDengine intrinsic Z-X-Y: `Qz(yaw) * Qx(pitch) * Qy(roll)`), `scale` (a number or `{ x, y, z }`), `appearance`, `bucket`, `physics` (`static`, `kinematic`, `dynamic`, `none`), `collision`, `visible`, `kind` (`prop`, `light`, `effect`), `light`, `streamingRadius` (10 to 2000, default 120), `streamingHysteresis` (default 30) and `ttlMs` (0 for no expiry, seven days maximum). The registry holds 8,192 props, of which one resource may own 2,048. Ids are decimal strings; do not pass them through `tonumber`. Stable 156 accepts raw `.mesh` and `.ent` depot paths without an alias whitelist; visual scale does not rescale collision, attached props are non-blocking, and `collision = false` or `physics = "none"` selects a non-solid visual host. See [model limits](/docs/props#model-and-collision-limits).
 ---
 --- Permissions: world.props
 --- Since: 2.31.13+op77.45
@@ -7912,9 +7912,9 @@ function Open77.props.setAttachmentTransform(propId, offset, rotation, expectedR
 ---@return any reason reason
 function Open77.props.setBucket(id, bucket) end
 
---- Moves and optionally rescales a prop this resource owns.
+--- Moves, rotates and optionally rescales a prop this resource owns.
 ---
---- Requires `world.props`. Takes `position`, `yaw` and `scale` (a number or `{ x, y, z }`). Unlike the client prop API, scale belongs here rather than in `update`.
+--- Requires `world.props`. Takes `position`, `yaw`, `pitch`, `roll` (degrees, intrinsic Z-X-Y: `Qz(yaw) * Qx(pitch) * Qy(roll)`) and `scale` (a number or `{ x, y, z }`). Omitting `pitch` or `roll` preserves the prop's existing angle on that axis. Position and rotation mutate the live entity in place with zero respawn; changing `scale` respawns the entity behind the same ID.
 ---
 --- Permissions: world.props
 --- Since: 2.31.13+op77.45

@@ -1981,15 +1981,15 @@ function Open77.camera.activate(camId, options) end
 
 --- The ray from the camera along its forward vector: what the reticle points at.
 ---
---- Traces from the camera along its forward vector. Requires `world.query`. Synchronous native raycast on the client game thread. Defaults to Static and Dynamic groups; the nearer hit wins. Stable 156 adds `groups`, 1..16 case-sensitive native names such as Vehicle, Static and Terrain, checked against the engine registry. It replaces static/dynamic flags; combining them fails with `collision_groups_conflict`. Unknown names return `invalid_collision_group`; malformed lists return `invalid_collision_groups`. With `entities = true`, entity identity comes from the hit proxy's actual native owner, never a nearest-object guess. Geometry without an owner has no entity; unavailable owner lookup returns `ray_entity_lookup_unavailable`. The optional entity contains engineEntity, className, kind, position, distance and a canonical playerId/vehicleId/npcId/propId when owned. `ignore` is unsupported and returns `ray_ignore_unavailable`. See [world queries](/docs/world-queries#choosing-collision-groups).
+--- Traces from the camera along its forward vector up to `maxDistance` (default 200 m, capped at 5000). Requires `world.query`. Accepts the same options as `Open77.world.raycast`: `static`/`dynamic` or `groups` (1..16 case-sensitive native collision group names, mutually exclusive with `static`/`dynamic`), `entities = true` (resolving native physics proxy owners, including `kind = "prop"` with `propId` or caller-owned `localPropId`), and `ignore` (a single target or dense array of 1..16 entries: `0`, `"self"`, `{ propId }`, `{ entity }`, `{ engineEntity }`, `{ playerId }`, `{ vehicleId }`, `{ npcId }`, returning `invalid_ray_ignore` on malformed inputs or > 16 entries). See [world queries](/docs/world-queries#ignoring-entities-optionsignore).
 ---
 --- Permissions: world.query
 --- Since: 2.31.9+op77.22
---- Reasons: camera_unavailable, collision_groups_conflict, invalid_collision_group, invalid_collision_groups, invalid_distance, permission_denied:world.query, ray_entity_lookup_unavailable, ray_ignore_unavailable
+--- Reasons: camera_unavailable, collision_groups_conflict, invalid_collision_group, invalid_collision_groups, invalid_distance, invalid_ray_ignore, permission_denied:world.query, ray_entity_lookup_unavailable, ray_ignore_unavailable
 ---@param maxDistance? any
 ---@param options? any
----@return any table table { hit, position?, normal?, material?, distance?, entity? }, or nil
----@return any reason reason
+---@return any table table { hit, position, normal, material, distance, entity? }, or nil
+---@return any reason reason: permission_denied:world.query, invalid_distance, invalid_ray_ignore, invalid_collision_groups, invalid_collision_group, collision_groups_conflict, ray_entity_lookup_unavailable, ray_ignore_unavailable, camera_unavailable, or the engine status
 function Open77.camera.aimRay(maxDistance, options) end
 
 --- Parents a scripted camera to an entity, or restores the player's own camera.
@@ -2158,12 +2158,13 @@ function Open77.camera.resetThirdPerson() end
 ---@return any ray ray table, or nil, reason
 function Open77.camera.screenRay(x, y, maxDistance) end
 
---- Pick a world surface/entity, with optional visible F7 self targeting.
+--- Pick a world surface/entity, with optional ignore filters and visible F7 self targeting.
 ---
---- Requires world.query. Same normalized coordinates and distance limits as screenRay. Optional {static=true,dynamic=true,self=false} strict boolean options; at least one of static/dynamic must be enabled. Physical world, vehicle and NPC-hitbox categories are included, not query-only player sensors. self=true with dynamic=true also picks the active visible F7 body using animated slot capsules, without enabling collision. A closer physical hit wins. This approximation returns hitSource=self_presentation, local playerId and isLocalPlayer=true, but no physical normal/material; hidden/suspended bodies are excluded. Ordinary physical hits add normal, camera distance, material, entityLookupAvailable and optional target. A miss has hit=false and position at the ray endpoint, not a surface. target distinguishes decimal-string engineEntity/local entity handles from canonical playerId, vehicleId, npcId and propId; propId is a decimal string. Never interchange these IDs. NPC records use Character.* when available. No nearest-object fallback or server authority. See screen-picking.md and context-menu.md for contracts and examples.
+--- Requires world.query. Same normalized coordinates and distance limits as screenRay. Optional `{static=true, dynamic=true, self=false, ignore=...}` options; at least one of static/dynamic must be enabled. `ignore` accepts a single target or dense array of 1..16 entries (`0`, `"self"`, `{ propId }`, `{ entity }`, `{ engineEntity }`, `{ playerId }`, `{ vehicleId }`, `{ npcId }`) and steps past matching entities (including both visual and scaled collider entities for props, and suppressing `self=true` F7 hits when self is ignored); malformed values or more than 16 entries return `invalid_ray_ignore`. Physical world, vehicle and NPC-hitbox categories are included, not query-only player sensors. `self=true` with `dynamic=true` also picks the active visible F7 body using animated slot capsules, without enabling collision. A closer physical hit wins. This approximation returns `hitSource=self_presentation`, local `playerId` and `isLocalPlayer=true`, but no physical normal/material; hidden/suspended bodies are excluded. Ordinary physical hits add normal, camera distance, material, `entityLookupAvailable` and optional `target`. A miss has `hit=false` and position at the ray endpoint, not a surface. `target` distinguishes decimal-string `engineEntity`/local `entity` handles from canonical `playerId`, `vehicleId`, `npcId`, `propId` (replicated prop) and `localPropId` (caller-owned local prop, `kind="prop"`); `propId` and `localPropId` are decimal strings. Never interchange these IDs. NPC records use Character.* when available. No nearest-object fallback or server authority. See screen-picking.md and context-menu.md for contracts and examples.
 ---
 --- Permissions: world.query
 --- Since: 2.31.13+op77.63
+--- Reasons: camera_projection_mismatch, camera_unavailable, invalid_collision_options, invalid_ray_ignore, invalid_screen_coordinates_or_distance, permission_denied:world.query, ray_ignore_unavailable, screen_query_unavailable_on_this_host
 ---@param x number
 ---@param y number
 ---@param maxDistance? number
@@ -3751,7 +3752,7 @@ function Open77.gizmos.cancel(handle) end
 
 --- Queries which transforms a target adapter supports.
 ---
---- Client-only; requires gizmos.edit. Omit target for the virtual transform capabilities, or supply a typed target table with kind and id. Returns per-axis translate, rotate and scale booleans plus preview, commit and networked. The target must be attached. Native characters and props are yaw-only and native scaling is currently unsupported; virtual transforms support all axes. Never infer server authority from this query: commit=false on a network target means acceptance is a proposal, not a canonical mutation.
+--- Client-only; requires gizmos.edit. Omit target for the virtual transform capabilities, or supply a typed target table with kind and id. Returns per-axis translate, rotate and scale booleans plus preview, commit and networked. The target must be attached. Native puppets and players are yaw-only; managed props, vehicles and generic non-puppet root transforms support 3-axis rotation; native scaling is currently unsupported, while virtual transforms support all axes. Never infer server authority from this query: commit=false on a network target means acceptance is a proposal, not a canonical mutation.
 ---
 --- Permissions: gizmos.edit
 --- Since: 2.31.13-unstable+op77.93
@@ -6320,6 +6321,17 @@ function Open77.props.attach(propId, binding) end
 ---@return any string string[] or nil, reason
 function Open77.props.bones(parentType, parentId) end
 
+--- Computes local and world-space bounding boxes from a prop's loaded mesh.
+---
+--- Requires `world.props`. Reads loaded `CMesh::boundingBox`, `visualScale` and component `localTransform` on the game thread to return `{ min, max, size, center, worldMin, worldMax, source = "loaded_mesh_bounds" }`, where each vector is `{ x, y, z }` in metres. Resolves a caller-owned local prop first, then a server-projected prop by ID. Returns `nil, reason` if the prop is missing, not yet attached/loaded or has no mesh bounds.
+---
+--- Permissions: world.props
+--- Reasons: bounds_unavailable, invalid_prop_id, permission_denied:world.props, prop_not_found, prop_not_ready, props_backend_unavailable
+---@param propId any
+---@return any table table { min, max, size, center, worldMin, worldMax, source }, or nil
+---@return any reason reason: permission_denied:world.props, props_backend_unavailable, invalid_prop_id, prop_not_found, prop_not_ready, bounds_unavailable
+function Open77.props.bounds(propId) end
+
 --- Removes every local prop this resource created.
 ---
 --- Called automatically when the resource stops or reloads, so a reloading gamemode never leaves orphaned decorations behind. It never touches another resource's props, nor server-owned ones.
@@ -6331,7 +6343,7 @@ function Open77.props.clear() end
 
 --- Creates a local, decorative prop owned by this resource.
 ---
---- Requires `world.props`. This is the **client** meaning of the name: the prop is never replicated and never visible to anyone else -- a placement ghost, a build cursor, a preview being dragged. It is charged against this resource's quota and released when the resource stops. The identically-named *server* function mints an authoritative, replicated prop instead; the two `Open77` tables are different objects on different machines. Stable 156 accepts raw .mesh and .ent depot paths without an alias whitelist. Every observer needs the assets and dependencies mounted. Mesh loading is asynchronous; rendered stays false until ready. Raw .ent requires kind="prop" and retains its authored graph/appearance. Visual scale does not rescale collision. Attached props are non-blocking; collision=false keeps raw decorations non-solid after detach. Arbitrary gameplay/physics template families remain experimental. Existing alias and registered-model routing is preserved. See [model limits](/docs/props#model-and-collision-limits).
+--- Requires `world.props`. This is the **client** meaning of the name: the prop is never replicated and never visible to anyone else -- a placement ghost, a build cursor, a preview being dragged. It is charged against this resource's quota and released when the resource stops. The identically-named *server* function mints an authoritative, replicated prop instead; the two `Open77` tables are different objects on different machines. Accepts `yaw`, `pitch` and `roll` in degrees (canonical REDengine intrinsic Z-X-Y: `Qz(yaw) * Qx(pitch) * Qy(roll)`). Setting `collision = false` or `physics = "none"` selects a visual-only `_attached.ent` host for curated aliases (falling back to `ToggleCollision(false)` and disabling `entSimpleColliderComponent` on raw `.ent` hosts), so non-solid ghost props do not block `Static` raycasts. Stable 156 accepts raw `.mesh` and `.ent` depot paths without an alias whitelist; every observer needs the assets mounted, mesh loading is asynchronous, and raw `.ent` requires `kind = "prop"`. See [model limits](/docs/props#model-and-collision-limits).
 ---
 --- Permissions: world.props
 --- Since: 2.31.1+op77.9
@@ -6353,7 +6365,7 @@ function Open77.props.detach(propId) end
 
 --- Local props this resource owns, with what the renderer did with each.
 ---
---- Each entry carries the model, kind, physics, transform, scale, the back-end that drew it, and whether it rendered or failed. Scoped to the caller: it deliberately excludes server-owned props, which belong to the session rather than to any resource, so asking a resource-scoped question about them would return an empty table and read as "no props" rather than "wrong question". Use the `open77_props` resource's `all` export for those.
+--- Each entry carries the model, kind, physics, `position`, `yaw`, `pitch`, `roll`, `scale`, the back-end that drew it, and whether it rendered or failed. Scoped to the caller: it deliberately excludes server-owned props, which belong to the session rather than to any resource, so asking a resource-scoped question about them would return an empty table and read as "no props" rather than "wrong question". Use the `open77_props` resource's `all` export for those.
 ---
 --- Permissions: world.props
 --- Since: 2.31.1+op77.9
@@ -6376,7 +6388,7 @@ function Open77.props.nearest(position, radius) end
 
 --- Upserts a server-owned prop into the world, keyed by the server id.
 ---
---- What the bundled `open77_props` projection resource drives; not the way a gamemode places objects. Because the native layer is keyed by the server's own id, a prop that only moved is transformed in place rather than destroyed and rebuilt, which is what stops it visibly popping. Projected props are owned by the session, survive a resource reload, and are not charged against any resource's quota.
+--- What the bundled `open77_props` projection resource drives; not the way a gamemode places objects. Because the native layer is keyed by the server's own id, a prop whose position or orientation (`yaw`, `pitch`, `roll` in degrees, intrinsic Z-X-Y) changed is transformed in place with zero respawn rather than destroyed and rebuilt. Projected props are owned by the session, survive a resource reload, and are not charged against any resource's quota.
 ---
 --- Permissions: world.props
 --- Since: 2.31.1+op77.9
@@ -6409,9 +6421,9 @@ function Open77.props.projected(serverPropId) end
 ---@return any reason reason
 function Open77.props.remove(id) end
 
---- Moves a local prop to a position and yaw.
+--- Moves and rotates a local prop in place without respawning.
 ---
---- The one mutation the engine accepts on a live entity, so it never respawns and never pops. Scale is deliberately not part of it: scale is read when the render proxy is built, so it goes through `update` and costs a respawn.
+--- Mutates `position`, `yaw`, `pitch` and `roll` (degrees, canonical REDengine intrinsic Z-X-Y: `Qz(yaw) * Qx(pitch) * Qy(roll)`) directly on the live entity with zero respawn and no visible pop. Omitting `pitch` or `roll` preserves the prop's existing angle on that axis. Scale is read when the render proxy is built, so it goes through `update` and costs a respawn.
 ---
 --- Permissions: world.props
 --- Since: 2.31.1+op77.9
@@ -6443,7 +6455,7 @@ function Open77.props.unprojectAll() end
 
 --- Patches a local prop this resource owns.
 ---
---- Only the fields present in the patch are taken. Changing anything the render proxy reads when it is built -- model, scale, kind, physics, collision, visibility or the light parameters -- respawns the underlying entity rather than mutating it, because the engine offers no in-place path for those. Use `setTransform` to move a prop without that cost.
+--- Only the fields present in the patch are taken, including `yaw`, `pitch` and `roll` (degrees, intrinsic Z-X-Y: `Qz(yaw) * Qx(pitch) * Qy(roll)`). Changing anything the render proxy reads when it is built -- model, scale, kind, physics, collision, visibility or structural light parameters -- respawns the underlying entity rather than mutating it. Use `setTransform` to move or rotate a prop in place with zero respawn.
 ---
 --- Permissions: world.props
 --- Since: 2.31.1+op77.9
@@ -6778,49 +6790,107 @@ function Open77.resource.version() end
 
 --- Invokes a reflected game function using supported Lua values.
 ---
---- Client-only; requires `rtti.native`. Call from a running resource callback or thread; candidate loading and stop handlers return resource_not_active. Instance is an owned ref for a method and nil for a static function. Supply every parameter, including optional ones. Supports scalars, enums, 64-bit IDs and strong IScriptable handles; out parameters, arrays, arbitrary structs, script_ref and weak handles are refused. Signatures are limited to 15 parameters. Returned refs remain pinned until release or owner stop/reload. SDK calls participate in installed hooks; other engine entry points and worker-thread calls are outside hook coverage.
+--- Client-only; requires `rtti.native`. Call from a running resource callback or thread; candidate loading and stop handlers return `resource_not_active`. `instance` is an owned ref for a method and `nil` for a static function. Supports scalars, enums (integer or member name), bitfields, 64-bit IDs (`TweakDBID`, `EntityID`, `NodeRef`, `CRUID`, `CDateTime`), `FixedPoint`, value structs (non-`IScriptable` `CClass` up to depth 8 / 128 fields / 4096 B, with ergonomic aliases and `Open77.vector` compatibility), arrays (`DynArray`/`FixedArray`/`StaticArray`/`NativeArray` up to 1024 elements), strong and weak `IScriptable` handles, `GameInstance` refs, and `out` parameters. Trailing `out` parameters may be omitted, `nil`, or pre-populated; on success, returns `returnValue[, out1, out2, ...]` (`nil` primary return for void). Signatures are limited to 15 parameters; `Pointer`, `script_ref`, `Variant`, `DataBuffer` and curves return `unsupported_type:<name>`. Returned refs (including inside `out` parameters, structs and arrays) remain pinned until `release` or owner stop/reload. SDK calls participate in installed hooks.
 ---
 --- Permissions: rtti.native
 --- Since: 2.31.21+op77.132
+--- Reasons: ambiguous_function, embedded_nul, expected_game_instance, function_not_found, game_instance_expired, game_thread_required, instance_required, instance_type_mismatch, native_call_failed, permission_denied:rtti.native, ref_released, ref_type_mismatch, resource_not_active, rtti_unavailable, static_instance_must_be_nil, too_many_parameters
 ---@param class any
 ---@param fn string
 ---@param instance any
 ---@param ___ any
----@return any result result (nil for void or a null handle), or nil, reason on failure
+---@return any returnValue returnValue[, out1, out2, ...] (nil primary return for void or null handle), or nil, reason on failure
 function Open77.rtti.call(class, fn, instance, ___) end
+
+--- Inspects reflected properties across a class or struct inheritance chain.
+---
+--- Client-only; requires `rtti.native`. Pure reflection; also allowed during candidate loading. Accepts a native RTTI class/struct name or REDscript alias and returns `{ name, parent, abstract, scriptable, fields = { { name, type, owner }... } }`. Errors include `class_not_found` and `rtti_unavailable`.
+---
+--- Permissions: rtti.native
+--- Reasons: class_not_found, permission_denied:rtti.native, rtti_unavailable
+---@param class string
+---@return any class class field descriptor table, or nil, reason
+function Open77.rtti.fields(class) end
+
+--- Acquires an opaque RTTI reference to the current `GameInstance`.
+---
+--- Client-only; requires `rtti.native` and a running resource (`resource_not_active` during candidate loading or stop). Returns opaque userdata for static `GameInstance` / `ScriptGameInstance` getters (pass as a function argument with `instance = nil`). Checks the live engine instance on use and returns `game_instance_expired` after a world/session transition. Release with `Open77.rtti.release` when done; stopping or reloading the resource also releases it.
+---
+--- Permissions: rtti.native
+--- Since: 2.31.21+op77.145
+--- Reasons: game_instance_unavailable, permission_denied:rtti.native, resource_not_active, rtti_unavailable
+---@return any opaque opaque GameInstance ref (userdata), or nil, reason
+function Open77.rtti.gameInstance() end
+
+--- Reads a reflected property from a live `IScriptable` object ref.
+---
+--- Client-only; requires `rtti.native` and a running resource. Reads any reflected property across the object's class hierarchy, marshalling scalars, enums, bitfields, 64-bit IDs, `FixedPoint`, value structs (up to depth 8 / 128 fields / 4096 B), arrays (up to 1024 elements), strong handles and weak handles (atomically locked into a releasable strong ref, or `nil` if null/expired). Returns `nil` with no second value when a handle/weak-handle property is null; check the second return for errors (`field_not_found:<name>`, `ambiguous_field:<name>`, `property_unavailable:<name>`, `ref_released`). Any returned refs remain pinned until `Open77.rtti.release` or owner stop/reload.
+---
+--- Permissions: rtti.native
+--- Reasons: game_thread_required, permission_denied:rtti.native, ref_released, resource_not_active, rtti_unavailable
+---@param instance any
+---@param fieldName string
+---@return any property property value (may be nil for null/expired handles), or nil, reason on failure
+function Open77.rtti.get(instance, fieldName) end
 
 --- Registers a synchronous hook for supported SDK calls to a game function.
 ---
---- Client-only; requires `rtti.native`. Requires a running resource. handler(ctx, ...args) receives ctx.name, ctx.instance and ctx.callOriginal. The continuation accepts replacement arguments, is valid only during the callback and may be called once. Return a replacement or call through; nil passes through for value-returning functions and skips an uncalled void original. Errors preserve an already-completed original result. Same-function recursion bypasses hooks. Callbacks cannot yield and obey Lua execution quotas. Borrowed instance/argument/original-result refs expire after dispatch. Hooks are removed on owner stop/reload. Coverage is game-thread SDK CStack Execute calls, including rtti.call; it does not cover every internal VM/native invocation.
+--- Client-only; requires `rtti.native`. Requires a running resource. `handler(ctx, ...args)` receives `ctx.name`, `ctx.instance` and `ctx.callOriginal`. Structs (`FixedPoint`, `Vector4`, `WorldPosition`, etc.), arrays, weak handles, enums and bitfields are marshalled into hook arguments and return values identically to `call`. Functions with `out` parameters are refused (`unsupported_out_parameter:<name>`) to protect engine callers. The continuation accepts replacement arguments, is valid only during the callback and may be called once. Return a replacement or call through; `nil` passes through for value-returning functions and skips an uncalled void original. Errors preserve an already-completed original result. Same-function recursion bypasses hooks. Callbacks cannot yield and obey Lua execution quotas. Borrowed instance, argument, nested struct/array and original-result refs expire after dispatch. Hooks are removed on owner stop/reload. Coverage is game-thread SDK `CStack` `ExecuteScripted`/`ExecuteNative` calls, including `rtti.call`.
 ---
 --- Permissions: rtti.native
 --- Since: 2.31.21+op77.132
+--- Reasons: ambiguous_function, function_not_found, game_thread_required, permission_denied:rtti.native, resource_not_active, rtti_unavailable, too_many_parameters
 ---@param class any
 ---@param fn string
 ---@param handler function
 ---@return any hook hook id, or nil, reason
 function Open77.rtti.hook(class, fn, handler) end
 
---- Releases a pinned RTTI object reference.
+--- Instantiates a non-abstract `IScriptable` class or constructs a default-populated value struct table.
 ---
---- Client-only; requires `rtti.native`. Accepts the opaque ref userdata returned by rtti.call or borrowed during a hook. Releasing an expired ref is harmless and returns true. Later calls with it fail with ref_released. Owned call results are also released on resource stop/reload; Lua garbage collection alone does not release them. Hook-borrowed refs expire at dispatch end even when the Lua userdata is retained.
+--- Client-only; requires `rtti.native` and a running resource. For `IScriptable` classes (AI commands, events, anim features, scripted helpers), returns a pinned object ref; for non-`IScriptable` value structs, returns a populated Lua struct table with canonical keys and shorthand alias metatable. Optional `initFields` applies initial properties through the staged setter (any validation failure destroys the newly allocated object without leaking). Engine singletons and world-managed hierarchies (`gameIGameSystem`, `worldIRuntimeSystem`, `gameScriptableSystem`, `entEntity`, `gameIBlackboard`, `ScriptGameInstance`) are refused with `forbidden_class:<name>`. Release returned object refs with `Open77.rtti.release`.
+---
+--- Permissions: rtti.native
+--- Reasons: class_not_found, game_thread_required, permission_denied:rtti.native, resource_not_active, rtti_unavailable
+---@param class string
+---@param initFields? table
+---@return any object object ref (userdata) or struct table, or nil, reason
+function Open77.rtti.new(class, initFields) end
+
+--- Releases a pinned RTTI object or `GameInstance` reference.
+---
+--- Client-only; requires `rtti.native`. Accepts the opaque ref userdata returned by `rtti.call` (including `out` parameters and refs nested inside structs/arrays), `rtti.new`, `rtti.get`, `rtti.gameInstance`, or borrowed during a hook. Releasing an expired ref is harmless and returns true. Later calls with it fail with `ref_released`. Owned refs are also released on resource stop/reload; Lua garbage collection alone does not release them. Hook-borrowed refs expire at dispatch end even when the Lua userdata is retained.
 ---
 --- Permissions: rtti.native
 --- Since: 2.31.21+op77.132
+--- Reasons: permission_denied:rtti.native
 ---@param ref any
 ---@return any true true, or nil, reason
 function Open77.rtti.release(ref) end
 
 --- Reads the RTTI signature of a native or scripted game function.
 ---
---- Client-only; requires `rtti.native`. Use nil or an empty class for a global and its decorated name. Methods accept decorated names or unambiguous short names. Returns a table with name, static, returnType and params ({name, type}). Metadata may describe unsupported types; resolve alone does not prove callability. Errors include function_not_found, ambiguous_function and rtti_unavailable.
+--- Client-only; requires `rtti.native`. Pure reflection; also allowed during candidate loading. Use `nil` or `""` for a global and its decorated name; methods accept decorated names or unambiguous short names; classes accept native RTTI names and REDscript aliases. Returns `{ name, static, returnType, params = { { name, type, out, optional }... } }`. Metadata may describe unsupported types; `resolve` alone does not prove callability. Errors include `function_not_found`, `ambiguous_function` and `rtti_unavailable`.
 ---
 --- Permissions: rtti.native
 --- Since: 2.31.21+op77.132
+--- Reasons: ambiguous_function, function_not_found, permission_denied:rtti.native, rtti_unavailable
 ---@param class any
 ---@param fn string
 ---@return any signature signature table, or nil, reason
 function Open77.rtti.resolve(class, fn) end
+
+--- Writes a reflected property on a live `IScriptable` object ref.
+---
+--- Client-only; requires `rtti.native` and a running resource. Stages the Lua value into a temporary native slot before calling `IType::Assign`, so non-trivial types (`CString`, `Handle`, `WeakHandle`, `DynArray`, value structs, `FixedPoint`, enums, bitfields, `TweakDBID`, `NodeRef`) are assigned safely without leaving live memory half-written. Rejects unknown/duplicate struct fields, sparse/mixed arrays and incompatible handle types before mutating the object.
+---
+--- Permissions: rtti.native
+--- Reasons: game_thread_required, permission_denied:rtti.native, ref_released, resource_not_active, rtti_unavailable
+---@param instance any
+---@param fieldName string
+---@param value any
+---@return any true true, or nil, reason
+function Open77.rtti.set(instance, fieldName, value) end
 
 --- Removes a hook owned by the calling resource.
 ---
@@ -6828,6 +6898,7 @@ function Open77.rtti.resolve(class, fn) end
 ---
 --- Permissions: rtti.native
 --- Since: 2.31.21+op77.132
+--- Reasons: permission_denied:rtti.native
 ---@param id integer
 ---@return any boolean boolean; or nil, reason when permission is denied
 function Open77.rtti.unhook(id) end
@@ -8226,6 +8297,17 @@ function Open77.vfx.screen(name, options) end
 ---@return any table table of alias to engine effect name
 function Open77.vfx.screenCatalog() end
 
+--- Suppresses or restores Cyberpunk's built-in red low-health screen overlay.
+---
+--- Client-only; requires `vfx.screen`. Pass `false` to suppress the game's automatic red low-health full-screen post-process overlay (useful for custom downed/medical HUDs or custom health-threshold effects) or `true` to restore vanilla behaviour. Suppression claims are tracked per resource and automatically released when the resource stops, reloads, errors, or disconnects. Returns `true`, or `false, reason` (`permission_denied:vfx.screen`, `invalid_enabled`, `effects_backend_unavailable`). See the Effects guide.
+---
+--- Permissions: vfx.screen
+--- Reasons: effects_backend_unavailable, invalid_enabled, low_health_overlay_failed, permission_denied:vfx.screen
+---@param enabled boolean
+---@return any boolean boolean accepted
+---@return any reason reason on failure
+function Open77.vfx.setLowHealthOverlay(enabled) end
+
 --- Set a scalar parameter on an owned native world effect.
 ---
 --- Requires world.effects. Parameter name is nonempty, at most128 bytes and contains no NUL; value must be finite. The native graph must actually expose the requested parameter. Acceptance does not guarantee visible change and does not modify authoritative gameplay.
@@ -8866,7 +8948,7 @@ function Open77.world.district(position) end
 
 --- Position, facing, orientation and loaded mesh bounds of one entity, for geometry built on top of it.
 ---
---- The engine-side read PolyZone's entity zones are built on. Takes an engine entity id (a number, the `engineEntity` a `nearby` or raycast row carries) or a typed reference `{ kind = "player" | "vehicle" | "npc" | "entity", id = <Open77 id> }`, and answers `{ attached, entity, position, forward, orientation = {x, y, z, w}, bounds?, head?, damage? }`. `bounds` is `{ min, max, source = "loaded_mesh_bounds" }` in world space and is only present while the mesh is streamed in; `head` (puppets) and `damage` (`{ health, revision, attacker?, weapon?, isMelee }`) are likewise omitted rather than fabricated when the engine has nothing to say. Requires `world.query`.
+--- The engine-side read PolyZone's entity zones are built on. Takes an engine entity id (a number, the `engineEntity` a `nearby` or raycast row carries) or a typed reference `{ kind = "player" | "vehicle" | "npc" | "prop" | "entity", id = <Open77 id> }` (decimal-string IDs accepted for `prop`), and answers `{ attached, entity, position, forward, orientation = {x, y, z, w}, bounds?, head?, damage? }`. `bounds` is `{ min, max, source = "loaded_mesh_bounds" }` in the entity's own frame (metres from `position` along its axes: +Y forward, +X right, +Z up; attached props are not included) and is only present while the mesh is streamed in; `head` (puppets) and `damage` (`{ health, revision, attacker?, weapon?, isMelee }`) are likewise omitted rather than fabricated when the engine has nothing to say. Requires `world.query`.
 ---
 --- Fails with `invalid_entity_kind`, `invalid_entity_id`, `entity_geometry_unavailable`, or the entity resolver's own reason when the id names nothing attached.
 ---
@@ -8963,16 +9045,16 @@ function Open77.world.population() end
 
 --- Traces a physics ray between two world points and returns the nearest blocking surface.
 ---
---- Traces the segment from `from` to `to`. Requires `world.query`. Synchronous native raycast on the client game thread. Defaults to Static and Dynamic groups; the nearer hit wins. Stable 156 adds `groups`, 1..16 case-sensitive native names such as Vehicle, Static and Terrain, checked against the engine registry. It replaces static/dynamic flags; combining them fails with `collision_groups_conflict`. Unknown names return `invalid_collision_group`; malformed lists return `invalid_collision_groups`. With `entities = true`, entity identity comes from the hit proxy's actual native owner, never a nearest-object guess. Geometry without an owner has no entity; unavailable owner lookup returns `ray_entity_lookup_unavailable`. The optional entity contains engineEntity, className, kind, position, distance and a canonical playerId/vehicleId/npcId/propId when owned. `ignore` is unsupported and returns `ray_ignore_unavailable`. See [world queries](/docs/world-queries#choosing-collision-groups).
+--- Traces the segment from `from` to `to` on the client game thread. Requires `world.query`. Defaults to the `Static` and `Dynamic` collision groups and keeps the nearer hit; pass `{ static = false }` or `{ dynamic = false }` to filter, or `groups` (1..16 case-sensitive native collision group names checked against the engine registry; mutually exclusive with `static`/`dynamic`, returning `collision_groups_conflict`, `invalid_collision_groups` or `invalid_collision_group`). With `entities = true`, resolves the hit proxy's actual native physics owner (returning `ray_entity_lookup_unavailable` if unavailable) and attaches `entity`: `engineEntity`, `className`, `kind`, `position`, `distance`, plus `playerId`, `vehicleId`, `npcId`, canonical decimal-string `propId` (replicated prop) or `localPropId` (caller-owned local prop, `kind = "prop"`). `ignore` accepts a single target or dense array of 1..16 entries (`0`, `"self"`, `{ propId }`, `{ entity }`, `{ engineEntity }`, `{ playerId }`, `{ vehicleId }`, `{ npcId }`, excluding both visual and scaled collider entities for props); malformed inputs or > 16 entries return `invalid_ray_ignore`. See [world queries](/docs/world-queries#ignoring-entities-optionsignore).
 ---
 --- Permissions: world.query
 --- Since: 2.31.9+op77.22
---- Reasons: collision_groups_conflict, invalid_collision_group, invalid_collision_groups, invalid_from, invalid_to, permission_denied:world.query, ray_entity_lookup_unavailable, ray_ignore_unavailable
+--- Reasons: collision_groups_conflict, invalid_collision_group, invalid_collision_groups, invalid_from, invalid_ray_ignore, invalid_to, permission_denied:world.query, ray_entity_lookup_unavailable, ray_ignore_unavailable
 ---@param from any
 ---@param to any
 ---@param options? any
----@return any table table { hit, position?, normal?, material?, distance?, entity? }, or nil
----@return any reason reason
+---@return any table table { hit, position { x, y, z }, normal { x, y, z }, material, distance, entity? } (position, normal, material and distance only when hit is true; entity only when options.entities is set AND the ray stopped on an object), or nil
+---@return any reason reason: permission_denied:world.query, invalid_from, invalid_to, invalid_ray_ignore, invalid_collision_groups, invalid_collision_group, collision_groups_conflict, ray_entity_lookup_unavailable, ray_ignore_unavailable, world_unavailable_on_this_host, or the engine status
 function Open77.world.raycast(from, to, options) end
 
 --- Whether the vanilla safe-area marking is currently in effect.

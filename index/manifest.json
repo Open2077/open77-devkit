@@ -1,18 +1,18 @@
 {
  "formatVersion": 1,
  "build": "2.50.0+op77.208",
- "generatedAt": "2026-11-20T11:43:58.402Z",
+ "generatedAt": "2026-11-29T11:59:15.013Z",
  "docsSyncedAt": "2026-09-24T12:33:14.568Z",
  "source": {
   "repository": "https://github.com/Open2077/open77-app",
-  "commit": "f5aa7fd2563b1978d8728cafa2d14432bd83361e"
+  "commit": "78b846ec4cfb3f5649482ee8384d686a08df2c5f"
  },
  "counts": {
-  "cards": 1814,
+  "cards": 1821,
   "releases": 115,
   "siteGuides": 69,
   "guides": 184,
-  "sections": 2555,
+  "sections": 2568,
   "fivem": 115,
   "catalogues": 9,
   "schemas": 2,
@@ -20,24 +20,24 @@
  },
  "files": {
   "cards.json": {
-   "sha256": "1eaeac03801a6c2a5d1a68247694abf8dfb38d0784e04d18bb8f92d1a88c505f",
-   "bytes": 2660966
+   "sha256": "9012ce8adcdea88dca4aebcebc88a9d6e95727d9f94d3e6c1c2eab73d974cf7f",
+   "bytes": 2677390
   },
   "events.json": {
    "sha256": "f51f3b34e82808a4c208febc7a63f461643d6a140f7d0af1c13e68f42830a086",
    "bytes": 400344
   },
   "permissions.json": {
-   "sha256": "a5d6fbdb034e3b752fbe9631552a2575d273c38c71f6e3a0f9e1560eb22f6303",
-   "bytes": 161708
+   "sha256": "79552f873a4ac7d7ce17bad189edaf257910ca1bd4d603da6ac6a63ce3b9ac5f",
+   "bytes": 161747
   },
   "releases.json": {
    "sha256": "d034c1ba022660bfab378c27a623a36f3a260874d2f7860d5e4999e74d641ab7",
    "bytes": 9814
   },
   "guides.json": {
-   "sha256": "b0364e009913ebf3115add90b276c1417ccc4635b804fe332e70cbca2dd2f6cb",
-   "bytes": 3708932
+   "sha256": "e018c4734c550c8f0ea45f12ec3b4128f942e7de529c94d925741ccda83958b8",
+   "bytes": 3735989
   },
   "fivem-map.json": {
    "sha256": "275a4ba25b045e82ae4a73f5255149f56278bb312e74c3dc63402dc9f3034362",
@@ -88,12 +88,12 @@
    "bytes": 32772
   },
   "open77-client.d.lua": {
-   "sha256": "75d24a7b917fcc080af7d172c557127a3da1f541f7d79e34fd8cf79ea5d7f7d5",
-   "bytes": 600750
+   "sha256": "6cffe26d70680b3170eb0eb2d736b177667bc1b88905ef5771183c784ccc9e37",
+   "bytes": 611092
   },
   "open77-server.d.lua": {
-   "sha256": "fd24ed90e12789c7d4fa18ccee0c9820bfa3b4d2c33c3693b951a7eb5cdc627b",
-   "bytes": 793999
+   "sha256": "3ac62bfbf37913bd883b033a0c44f7e236be6491ea1c53a71054a6142d9153de",
+   "bytes": 794428
   }
  }
 }

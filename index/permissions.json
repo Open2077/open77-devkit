@@ -4817,10 +4817,11 @@
    "runtimes": [
     "client"
    ],
-   "summary": "Enforced by the client; gates 1 native in Open77.vfx.",
+   "summary": "Enforced by the client; gates 2 natives in Open77.vfx.",
    "curated": false,
    "natives": [
-    "Open77.vfx.screen"
+    "Open77.vfx.screen",
+    "Open77.vfx.setLowHealthOverlay"
    ],
    "guides": [
     "effects.md"
