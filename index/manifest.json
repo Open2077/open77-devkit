@@ -1,18 +1,18 @@
 {
  "formatVersion": 1,
  "build": "2.50.0+op77.208",
- "generatedAt": "2026-11-29T11:59:15.013Z",
+ "generatedAt": "2026-11-30T13:45:27.479Z",
  "docsSyncedAt": "2026-09-24T12:33:14.568Z",
  "source": {
   "repository": "https://github.com/Open2077/open77-app",
-  "commit": "78b846ec4cfb3f5649482ee8384d686a08df2c5f"
+  "commit": "1e757b4d7e57ced5d3f7622c8aa033d7792865e2"
  },
  "counts": {
-  "cards": 1821,
+  "cards": 1837,
   "releases": 115,
   "siteGuides": 69,
-  "guides": 184,
-  "sections": 2568,
+  "guides": 185,
+  "sections": 2582,
   "fivem": 115,
   "catalogues": 9,
   "schemas": 2,
@@ -20,24 +20,24 @@
  },
  "files": {
   "cards.json": {
-   "sha256": "9012ce8adcdea88dca4aebcebc88a9d6e95727d9f94d3e6c1c2eab73d974cf7f",
-   "bytes": 2677390
+   "sha256": "8720aea81076147f2ed8094ea5a83ff3a6d43ade5d933e0faf7c42c4b9982976",
+   "bytes": 2699575
   },
   "events.json": {
-   "sha256": "f51f3b34e82808a4c208febc7a63f461643d6a140f7d0af1c13e68f42830a086",
-   "bytes": 400344
+   "sha256": "d4cfcf8610845510b0f4bc4aed4eeb42b2d6825948bb94ad170e2d7b72d0f9cb",
+   "bytes": 420374
   },
   "permissions.json": {
-   "sha256": "79552f873a4ac7d7ce17bad189edaf257910ca1bd4d603da6ac6a63ce3b9ac5f",
-   "bytes": 161747
+   "sha256": "0a948627011ac61a579dfec1893e4dbd81d120fc10e2ff7ccf86045b9ecc07af",
+   "bytes": 168733
   },
   "releases.json": {
    "sha256": "d034c1ba022660bfab378c27a623a36f3a260874d2f7860d5e4999e74d641ab7",
    "bytes": 9814
   },
   "guides.json": {
-   "sha256": "e018c4734c550c8f0ea45f12ec3b4128f942e7de529c94d925741ccda83958b8",
-   "bytes": 3735989
+   "sha256": "f2907a709d2348a017919d71157969200847ca9a4e2223de6d2959bacbfc3258",
+   "bytes": 3754250
   },
   "fivem-map.json": {
    "sha256": "275a4ba25b045e82ae4a73f5255149f56278bb312e74c3dc63402dc9f3034362",
@@ -88,8 +88,8 @@
    "bytes": 32772
   },
   "open77-client.d.lua": {
-   "sha256": "6cffe26d70680b3170eb0eb2d736b177667bc1b88905ef5771183c784ccc9e37",
-   "bytes": 611092
+   "sha256": "0d7d36fa8aab992a411b9742cf7f4d06c114b2b8b4ae1778b6e56d0fdc0c28bc",
+   "bytes": 624264
   },
   "open77-server.d.lua": {
    "sha256": "3ac62bfbf37913bd883b033a0c44f7e236be6491ea1c53a71054a6142d9153de",

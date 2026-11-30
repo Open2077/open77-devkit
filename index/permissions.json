@@ -3348,7 +3348,10 @@
     "server:Open77.players.isVisible",
     "server:Open77.players.spectating",
     "server:Open77.players.spectators",
-    "server:Open77.stats.get"
+    "server:Open77.stats.get",
+    "server:Open77.players.getDriveByState",
+    "server:Open77.players.isDriveByEnabled",
+    "server:Open77.players.isInDriveBy"
    ],
    "guides": [
     "player-stats.md"
@@ -3649,7 +3652,10 @@
     "Open77.players.isSliding",
     "Open77.players.isSprinting",
     "Open77.players.isSwimming",
-    "Open77.players.isVaulting"
+    "Open77.players.isVaulting",
+    "Open77.players.getDriveByState",
+    "Open77.players.isDriveByEnabled",
+    "Open77.players.isInDriveBy"
    ],
    "guides": [
     "player-utilities.md"
@@ -4769,7 +4775,9 @@
     "Open77.vehicles.ratedTopSpeed",
     "Open77.vehicles.seatFree",
     "Open77.vehicles.seatSwitchState",
-    "Open77.vehicles.whenStreamed"
+    "Open77.vehicles.whenStreamed",
+    "Open77.vehicles.getSteeringInput",
+    "Open77.vehicles.getSteeringWheelAngle"
    ],
    "guides": [
     "vehicle-paint.md",
@@ -5776,7 +5784,11 @@
     "server:Open77.npcs.getBody",
     "server:Open77.npcs.setBody",
     "server:Open77.npcs.getArmor",
-    "server:Open77.npcs.setArmor"
+    "server:Open77.npcs.setArmor",
+    "server:Open77.npcs.applyCrossfireDamage",
+    "server:Open77.npcs.getDifficulty",
+    "server:Open77.npcs.setDifficulty",
+    "server:Open77.npcs.tasks.traffic"
    ],
    "guides": [
     "npcs.md",
@@ -5946,7 +5958,8 @@
     "server:SetPropBucket",
     "server:SetPropTransform",
     "server:UpdateProp",
-    "client:Open77.props.create"
+    "client:Open77.props.create",
+    "Open77.props.bounds"
    ],
    "guides": [
     "attachments.md",
@@ -6441,7 +6454,8 @@
     "server:SetVehicleNeonLightEnabled",
     "server:SetVehicleNeonLightsColour",
     "server:SetVehicleWheelType",
-    "server:SetVehicleWindowTint"
+    "server:SetVehicleWindowTint",
+    "server:Open77.vehicles.setLaunchVelocity"
    ],
    "guides": [
     "armed-vehicles.md",
@@ -6686,7 +6700,12 @@
     "Open77.rtti.hook",
     "Open77.rtti.release",
     "Open77.rtti.resolve",
-    "Open77.rtti.unhook"
+    "Open77.rtti.unhook",
+    "Open77.rtti.fields",
+    "Open77.rtti.gameInstance",
+    "Open77.rtti.get",
+    "Open77.rtti.new",
+    "Open77.rtti.set"
    ],
    "guides": [
     "rtti.md"
@@ -6911,6 +6930,323 @@
     {
      "file": "scripting/src/ResourceHost.cpp",
      "line": 21043
+    }
+   ]
+  },
+  {
+   "name": "player.body.read",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [],
+   "sources": [
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17531
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17538
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17581
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17598
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17675
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17781
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17801
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17815
+    }
+   ]
+  },
+  {
+   "name": "player.body.switch",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [
+    "runtime-body.md"
+   ],
+   "sources": [
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17532
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17560
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 17561
+    }
+   ]
+  },
+  {
+   "name": "player.placement",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 12 natives in Open77.placement and Open77.players.",
+   "curated": false,
+   "natives": [
+    "Open77.placement.begin",
+    "Open77.placement.cancel",
+    "Open77.placement.end",
+    "Open77.placement.nudge",
+    "Open77.placement.resetOrigin",
+    "Open77.placement.setOptions",
+    "Open77.placement.setPosition",
+    "Open77.placement.setRotation",
+    "Open77.placement.setTransform",
+    "Open77.placement.stop",
+    "Open77.players.setCollisionEnabled",
+    "SetPlayerCollisionEnabled"
+   ],
+   "guides": [
+    "player-placement.md"
+   ],
+   "sources": [
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 386
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 387
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 423
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 424
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 451
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 452
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 488
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 489
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 505
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 506
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 531
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 532
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 572
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 573
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 614
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 615
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 669
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 670
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 693
+    },
+    {
+     "file": "scripting/src/PlacementBindings.inl",
+     "line": 694
+    }
+   ]
+  },
+  {
+   "name": "player.ragdoll",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [],
+   "sources": [
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 45
+    },
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 46
+    },
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 198
+    },
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 199
+    },
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 222
+    },
+    {
+     "file": "scripting/src/RagdollBindings.inl",
+     "line": 223
+    }
+   ]
+  },
+  {
+   "name": "players.preflight",
+   "runtimes": [
+    "server"
+   ],
+   "summary": "Enforced by the server; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [
+    "connection-preflight.md"
+   ],
+   "sources": [
+    {
+     "file": "server/src/Open77.Server.Scripting/Hosting/ServerResourceHost.Preflight.cs",
+     "line": 96
+    },
+    {
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 176
+    }
+   ]
+  },
+  {
+   "name": "ui.debug",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [],
+   "sources": [
+    {
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 582
+    },
+    {
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 583
+    }
+   ]
+  },
+  {
+   "name": "ui.system",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [],
+   "sources": [
+    {
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 580
+    },
+    {
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 581
+    }
+   ]
+  },
+  {
+   "name": "webui.frame_any",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [
+    "webui.md"
+   ],
+   "sources": [
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 21694
+    },
+    {
+     "file": "scripting/src/ResourceHost.cpp",
+     "line": 21696
+    }
+   ]
+  },
+  {
+   "name": "world.story",
+   "runtimes": [
+    "client"
+   ],
+   "summary": "Enforced by the client; gates 0 natives.",
+   "curated": false,
+   "natives": [],
+   "guides": [],
+   "sources": [
+    {
+     "file": "scripting/src/StoryBindings.inl",
+     "line": 15
+    },
+    {
+     "file": "scripting/src/StoryBindings.inl",
+     "line": 16
     }
    ]
   }

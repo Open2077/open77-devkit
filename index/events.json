@@ -18303,6 +18303,970 @@
    "documented": true,
    "inCode": false,
    "lifecycle": false
+  },
+  {
+   "name": "onAccessChanged",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": "(userId, change, actor)",
+   "guides": [
+    {
+     "file": "connection-control.md",
+     "anchor": "the-built-in-door-list"
+    },
+    {
+     "file": "connection-control.md",
+     "anchor": "api-summary"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "presenting-the-door-lists-refusals"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-control"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Hosting/ServerResourceHost.cs",
+     "line": 248
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 83
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_preflight/server/main.lua",
+     "line": 792
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onCancel",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "quickhack.md",
+     "anchor": "server-api-exports-of-open77quickhack"
+    },
+    {
+     "file": "quickhack.md",
+     "anchor": "definitions"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_quickhack/server/main.lua",
+     "line": 458
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onEvent",
+   "sides": [
+    "client"
+   ],
+   "payload": "(kind, fn)",
+   "guides": [
+    {
+     "file": "native-ui.md",
+     "anchor": "handle-methods"
+    }
+   ],
+   "sources": [
+    {
+     "side": "client",
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 1310
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onExecute",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "quickhack.md",
+     "anchor": "quickhacks-scanner-and-quickhack-ui"
+    },
+    {
+     "file": "quickhack.md",
+     "anchor": "server-api-exports-of-open77quickhack"
+    },
+    {
+     "file": "quickhack.md",
+     "anchor": "definitions"
+    },
+    {
+     "file": "quickhack.md",
+     "anchor": "example-quickhacks-bundled"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_quickhack/server/main.lua",
+     "line": 455
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onModel",
+   "sides": [
+    "client"
+   ],
+   "payload": "(name, fn)",
+   "guides": [
+    {
+     "file": "native-ui.md",
+     "anchor": "handle-methods"
+    }
+   ],
+   "sources": [
+    {
+     "side": "client",
+     "file": "scripting/src/NativeUiBindings.inl",
+     "line": 1309
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPlayerRagdollChanged",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": "(playerId, state)",
+   "guides": [
+    {
+     "file": "ragdoll.md",
+     "anchor": "server-api-open77ragdoll-permission-playersragdoll"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/dev/open77_ragdoll_lab/server/main.lua",
+     "line": 31
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPreflight",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": "(session)",
+   "guides": [
+    {
+     "file": "connection-preflight.md",
+     "anchor": "quick-start"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "what-happens-in-order"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "the-owning-resource"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "events"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "fail-open"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "presenting-the-door-lists-refusals"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "views-documents-and-data"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "troubleshooting"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-preflight"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 548
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 552
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 80
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/dev/open77_preflight_demo/server/main.lua",
+     "line": 102
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_preflight/server/main.lua",
+     "line": 777
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPreflightEnd",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": "(session, reason)",
+   "guides": [
+    {
+     "file": "connection-preflight.md",
+     "anchor": "events"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-preflight"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 592
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 592
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 80
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/dev/open77_preflight_demo/server/main.lua",
+     "line": 138
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_preflight/server/main.lua",
+     "line": 781
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPreflightEvent",
+   "sides": [
+    "server"
+   ],
+   "payload": "(session, name, data, inputs)",
+   "guides": [
+    {
+     "file": "connection-preflight.md",
+     "anchor": "events"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "the-session"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "fail-open"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-preflight"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 581
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 582
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 80
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPreflightJoined",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": "(session, playerId)",
+   "guides": [
+    {
+     "file": "connection-preflight.md",
+     "anchor": "what-happens-in-order"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "events"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-preflight"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 595
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 596
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 80
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/dev/open77_preflight_demo/server/main.lua",
+     "line": 142
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onPreflightRefused",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": "(session, code, message, details)",
+   "guides": [
+    {
+     "file": "connection-preflight.md",
+     "anchor": "what-happens-in-order"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "events"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "presenting-the-door-lists-refusals"
+    },
+    {
+     "file": "connection-preflight.md",
+     "anchor": "troubleshooting"
+    },
+    {
+     "file": "README.md",
+     "anchor": "guides"
+    },
+    {
+     "file": "server-api.md",
+     "anchor": "connection-preflight"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 561
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.Preflight.cs",
+     "line": 570
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/ResourceEventBus.cs",
+     "line": 80
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_preflight/server/main.lua",
+     "line": 562
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "onStart",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "quickhack.md",
+     "anchor": "server-api-exports-of-open77quickhack"
+    },
+    {
+     "file": "quickhack.md",
+     "anchor": "definitions"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_quickhack/server/main.lua",
+     "line": 493
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": true
+  },
+  {
+   "name": "open77:appearance:characterReady",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/main.lua",
+     "line": 68
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/main.lua",
+     "line": 72
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_creator/server/main.lua",
+     "line": 78
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:appearance:hold",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_appearance/client/main.lua",
+     "line": 228
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_appearance/client/main.lua",
+     "line": 228
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_appearance/client/main.lua",
+     "line": 453
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_creator/client/main.lua",
+     "line": 538
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_creator/client/main.lua",
+     "line": 850
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:appearance:probe",
+   "sides": [
+    "resource-server"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 15
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:appearance:scopeEnteredMany",
+   "sides": [
+    "resource-server",
+    "server"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Hosting/ServerResourceHost.cs",
+     "line": 1451
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/main.lua",
+     "line": 836
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:body:changed",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": "(event, family)",
+   "guides": [
+    {
+     "file": "runtime-body.md",
+     "anchor": "changing-body-family-at-run-time"
+    },
+    {
+     "file": "runtime-body.md",
+     "anchor": "with-open77appearance"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 102
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 167
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_appearance/client/main.lua",
+     "line": 462
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_creator/client/main.lua",
+     "line": 922
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:clientcode:keys",
+   "sides": [
+    "server"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "resource-escrow.md",
+     "anchor": "what-the-operator-does"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Escrow/ClientCodeEscrow.cs",
+     "line": 51
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:layers:record",
+   "sides": [
+    "resource-client",
+    "resource-server"
+   ],
+   "payload": "(player, layers)",
+   "guides": [
+    {
+     "file": "layered-outfits.md",
+     "anchor": "events"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 155
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 365
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 455
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 465
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 485
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 737
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 762
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:layers:request",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "layered-outfits.md",
+     "anchor": "client-api-open77layers"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 163
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:layers:self",
+   "sides": [
+    "resource-client",
+    "resource-server"
+   ],
+   "payload": "(layers)",
+   "guides": [
+    {
+     "file": "layered-outfits.md",
+     "anchor": "events"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 149
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 372
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 478
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 637
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 727
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 761
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:layers:set",
+   "sides": [
+    "resource-client",
+    "resource-server"
+   ],
+   "payload": "(layers)",
+   "guides": [
+    {
+     "file": "layered-outfits.md",
+     "anchor": "events"
+    }
+   ],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/open77_equipment/client/main.lua",
+     "line": 164
+    },
+    {
+     "side": "resource-server",
+     "file": "resources/system/open77_appearance/server/presentation.lua",
+     "line": 718
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:playerReset:rearmed",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_shell/client/main.lua",
+     "line": 1279
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:ragdoll:ack",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_ragdoll/client/main.lua",
+     "line": 140
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:ragdoll:ended",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_ragdoll/client/main.lua",
+     "line": 129
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_ragdoll/client/main.lua",
+     "line": 149
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:ragdoll:state",
+   "sides": [
+    "resource-client"
+   ],
+   "payload": null,
+   "guides": [],
+   "sources": [
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_ragdoll/client/main.lua",
+     "line": 154
+    }
+   ],
+   "documented": false,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:resources:activationFailed",
+   "sides": [
+    "resource-client",
+    "server"
+   ],
+   "payload": null,
+   "guides": [
+    {
+     "file": "server-resources.md",
+     "anchor": "when-a-resource-cannot-start-on-a-players-game"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server/Hosting/ServerApplication.cs",
+     "line": 1831
+    },
+    {
+     "side": "resource-client",
+     "file": "resources/system/open77_shell/client/main.lua",
+     "line": 698
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:voice:nodeRemoved",
+   "sides": [
+    "server"
+   ],
+   "payload": "(handle, reason)",
+   "guides": [
+    {
+     "file": "voice.md",
+     "anchor": "pa-and-virtual-music-example"
+    }
+   ],
+   "sources": [
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.VoiceSceneBootstrap.cs",
+     "line": 122
+    },
+    {
+     "side": "server",
+     "file": "server/src/Open77.Server.Scripting/Runtime/LuaResourceRuntime.VoiceSceneBootstrap.cs",
+     "line": 124
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
+  },
+  {
+   "name": "open77:voice:sourceChanged",
+   "sides": [
+    "client"
+   ],
+   "payload": "(id, status, error)",
+   "guides": [
+    {
+     "file": "voice.md",
+     "anchor": "local-broadcasters-and-pcm-development-branch"
+    }
+   ],
+   "sources": [
+    {
+     "side": "client",
+     "file": "scripting/src/ResourceHost.VoiceSources.inl",
+     "line": 381
+    }
+   ],
+   "documented": true,
+   "inCode": true,
+   "lifecycle": false
   }
  ],
  "reservedPrefixes": [

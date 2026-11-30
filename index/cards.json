@@ -68761,5 +68761,612 @@
   "constant": false,
   "qualified": "Open77.npcs.setDifficulty",
   "route_id": "server:Open77.npcs.setDifficulty"
+ },
+ {
+  "namespace": "Open77.players",
+  "name": "setCollisionEnabled",
+  "handler": "LuaSetPlayerCollisionEnabled",
+  "summary": "Turns the local player's push-back collision off or back on for the calling resource.",
+  "description": "Client-only; requires `player.placement`. `false` adds a disable claim owned by your resource and `true` drops only your claim: collision stays off while any resource holds a claim or an active placement session runs with `collision = false`. The second return value is the effective state after the call, so a resource releasing its claim knows whether another one still holds collision off.\n\nOnly the components that push the body (colliders, repellers, crowd bumpers) are toggled. Triggers, zones, elevators, NPC aim traces and the body destruction trigger keep working. Gravity is untouched: the player still falls, jumps and lands, and movement still cancels RP animations. Zero gravity and animation protection belong to an active `Open77.placement` session. Claims are dropped when the resource stops or reloads.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "enabled",
+    "type": "boolean",
+    "optional": false,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true on success, otherwise false",
+   "effectiveEnabled, or the reason for the refusal"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Let two players overlap for a hug, then restore collision\nlocal ok, effective = Open77.players.setCollisionEnabled(false)\nSetTimeout(5000, function() Open77.players.setCollisionEnabled(true) end)",
+  "inferred": false,
+  "source_line": 383,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "expected_boolean",
+   "resource_not_running"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.players.setCollisionEnabled",
+  "route_id": "Open77.players.setCollisionEnabled"
+ },
+ {
+  "namespace": "Open77.players",
+  "name": "isCollisionEnabled",
+  "handler": "LuaIsPlayerCollisionEnabled",
+  "summary": "Reads whether the local player's push-back collision is currently on.",
+  "description": "Client-only; no permission required. Returns the effective state: `false` while any resource holds a collision claim or a placement session disables collision.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "enabled, or false",
+   "reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "if not Open77.players.isCollisionEnabled() then print(\"collision is off\") end",
+  "inferred": false,
+  "source_line": 404,
+  "permissions": [],
+  "reasons": [
+   "unexpected_arguments"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.players.isCollisionEnabled",
+  "route_id": "Open77.players.isCollisionEnabled"
+ },
+ {
+  "namespace": "_G",
+  "name": "SetPlayerCollisionEnabled",
+  "handler": "LuaSetPlayerCollisionEnabled",
+  "summary": "Global alias of `Open77.players.setCollisionEnabled`.",
+  "description": "Client-only; requires `player.placement`. `false` adds a disable claim owned by your resource and `true` drops only your claim: collision stays off while any resource holds a claim or an active placement session runs with `collision = false`. The second return value is the effective state after the call, so a resource releasing its claim knows whether another one still holds collision off.\n\nOnly the components that push the body (colliders, repellers, crowd bumpers) are toggled. Triggers, zones, elevators, NPC aim traces and the body destruction trigger keep working. Gravity is untouched: the player still falls, jumps and lands, and movement still cancels RP animations. Zero gravity and animation protection belong to an active `Open77.placement` session. Claims are dropped when the resource stops or reloads.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "enabled",
+    "type": "boolean",
+    "optional": false,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true on success, otherwise false",
+   "effectiveEnabled, or the reason for the refusal"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Let two players overlap for a hug, then restore collision\nlocal ok, effective = SetPlayerCollisionEnabled(false)\nSetTimeout(5000, function() SetPlayerCollisionEnabled(true) end)",
+  "inferred": false,
+  "source_line": 383,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "expected_boolean",
+   "resource_not_running"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "SetPlayerCollisionEnabled",
+  "route_id": "SetPlayerCollisionEnabled"
+ },
+ {
+  "namespace": "_G",
+  "name": "IsPlayerCollisionEnabled",
+  "handler": "LuaIsPlayerCollisionEnabled",
+  "summary": "Global alias of `Open77.players.isCollisionEnabled`.",
+  "description": "Client-only; no permission required. Returns the effective state: `false` while any resource holds a collision claim or a placement session disables collision.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "enabled, or false",
+   "reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "if not IsPlayerCollisionEnabled() then print(\"collision is off\") end",
+  "inferred": false,
+  "source_line": 404,
+  "permissions": [],
+  "reasons": [
+   "unexpected_arguments"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "IsPlayerCollisionEnabled",
+  "route_id": "IsPlayerCollisionEnabled"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "begin",
+  "handler": "LuaPlacementBegin",
+  "summary": "Starts a placement session and records the current standing pose as its origin.",
+  "description": "Client-only; requires `player.placement`. Captures the player's position and body facing as `origin`, then holds the body for precise positioning. Only one resource may own a session; calling `begin` again on your own live session keeps the original origin. Options (all optional): `collision` (default `false`), `freezePosition` (`true`), `freezeRotation` (`false`), `zeroGravity` (`true`), `preserveAnimation` (`true`), `visualOnly` (`false`), `maxDistance` (3 m, clamped to 0.25-10) and `maxVerticalOffset` (2 m, clamped to 0.25-5). An unknown key, a wrong type or a non-finite number is refused with `invalid_options`. The state table holds `active`, the effective options, `origin {x,y,z,yaw}`, `current {x,y,z,yaw,pitch,roll}`, `offset`, `distance`, `maxDistance` and `maxVerticalOffset`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "options",
+    "type": "table",
+    "optional": true,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true, state on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "local ok, state = Open77.placement.begin({ maxDistance = 2.0 })\nif not ok then print(\"placement refused: \" .. state) end",
+  "inferred": false,
+  "source_line": 420,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "resource_not_running",
+   "player_not_ready",
+   "player_dead",
+   "player_in_vehicle",
+   "placement_owned_by_another_resource",
+   "invalid_options"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.begin",
+  "route_id": "Open77.placement.begin"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "stop",
+  "handler": "LuaPlacementStop",
+  "summary": "Ends the placement session, keeping the final position only if it is reachable.",
+  "description": "Client-only; requires `player.placement`. With `{ restoreOrigin = true }` the player returns to the origin. Otherwise the final position is kept only when a body could have reached it: no wall, door, floor or terrain between the origin and the final position at knee and chest height, and ground within 2.5 m below. An unreachable position sends the player back to the origin. `Open77.placement['end']` is the same function.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "options",
+    "type": "table",
+    "optional": true,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "Open77.placement.stop()                          -- keep the validated position\nOpen77.placement.stop({ restoreOrigin = true })  -- or go back",
+  "inferred": false,
+  "source_line": 448,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_options"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.stop",
+  "route_id": "Open77.placement.stop"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "end",
+  "handler": "LuaPlacementStop",
+  "summary": "Alias of `Open77.placement.stop`.",
+  "description": "Client-only; requires `player.placement`. `end` is a Lua keyword, so it must be called as `Open77.placement['end']`; prefer `stop`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "options",
+    "type": "table",
+    "optional": true,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "Open77.placement['end']({ restoreOrigin = true })",
+  "inferred": false,
+  "source_line": 448,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.end",
+  "route_id": "Open77.placement.end"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "cancel",
+  "handler": "LuaPlacementCancel",
+  "summary": "Ends the placement session and returns the player to the origin.",
+  "description": "Client-only; requires `player.placement`. Same as `stop({ restoreOrigin = true })`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "true on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Escape aborts the placement tool\nOpen77.placement.cancel()",
+  "inferred": false,
+  "source_line": 485,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.cancel",
+  "route_id": "Open77.placement.cancel"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "setTransform",
+  "handler": "LuaPlacementSetTransform",
+  "summary": "Moves and rotates the held player in one call, inside the session tether.",
+  "description": "Client-only; requires `player.placement`. Keys: `x`, `y`, `z` or `position = {x,y,z}`, `yaw`, `pitch`, `roll`, and `clamp` (default `true`). With `clamp = true` a target outside `maxDistance` / `maxVerticalOffset` is pulled back onto the tether and the third return value is `true`; with `clamp = false` it is refused with `out_of_placement_bounds`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "transform",
+    "type": "table",
+    "optional": false,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true, state, clamped on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "local s = Open77.placement.getState()\nOpen77.placement.setTransform({ x = s.origin.x, y = s.origin.y + 0.5, z = s.origin.z, yaw = s.origin.yaw + 90 })",
+  "inferred": false,
+  "source_line": 502,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_transform",
+   "out_of_placement_bounds"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.setTransform",
+  "route_id": "Open77.placement.setTransform"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "setPosition",
+  "handler": "LuaPlacementSetPosition",
+  "summary": "Moves the held player to a world position inside the session tether.",
+  "description": "Client-only; requires `player.placement`. `clamp` defaults to `true`; with `false` an out-of-tether position is refused with `out_of_placement_bounds`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "x",
+    "type": "number",
+    "optional": false,
+    "default": null
+   },
+   {
+    "name": "y",
+    "type": "number",
+    "optional": false,
+    "default": null
+   },
+   {
+    "name": "z",
+    "type": "number",
+    "optional": false,
+    "default": null
+   },
+   {
+    "name": "clamp",
+    "type": "boolean",
+    "optional": true,
+    "default": "true"
+   }
+  ],
+  "returns": [
+   "true, state, clamped on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "local seat = vector3(-1427.3, 1253.1, 23.6)\nOpen77.placement.setPosition(seat.x, seat.y, seat.z)",
+  "inferred": false,
+  "source_line": 528,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_transform",
+   "out_of_placement_bounds"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.setPosition",
+  "route_id": "Open77.placement.setPosition"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "setRotation",
+  "handler": "LuaPlacementSetRotation",
+  "summary": "Sets the held player's facing.",
+  "description": "Client-only; requires `player.placement`. `yaw` is normalised to [-180, 180], `pitch` clamped to [-89, 89] and `roll` to [-180, 180].\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "yaw",
+    "type": "number",
+    "optional": false,
+    "default": null
+   },
+   {
+    "name": "pitch",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "roll",
+    "type": "number",
+    "optional": true,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true, state on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Face the table\nOpen77.placement.setRotation(-154.5)",
+  "inferred": false,
+  "source_line": 569,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_transform"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.setRotation",
+  "route_id": "Open77.placement.setRotation"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "nudge",
+  "handler": "LuaPlacementNudge",
+  "summary": "Shifts the held player by a small offset, in local, camera or world space.",
+  "description": "Client-only; requires `player.placement`. Positional form `nudge(dx, dy, dz, dyaw?, dpitch?, droll?, space?)` or table form `nudge({ dx, dy, dz, dyaw, dpitch, droll, space, clamp })`. `space` is `'local'` (default: +y forward, +x right from the current yaw), `'camera'` (camera forward/right flattened onto the ground) or `'world'`. The move is clamped to the tether unless `clamp = false`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "dx",
+    "type": "number|table",
+    "optional": false,
+    "default": null
+   },
+   {
+    "name": "dy",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "dz",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "dyaw",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "dpitch",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "droll",
+    "type": "number",
+    "optional": true,
+    "default": null
+   },
+   {
+    "name": "space",
+    "type": "string",
+    "optional": true,
+    "default": "'local'"
+   }
+  ],
+  "returns": [
+   "true, state, clamped on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Arrow keys move the player 5 cm relative to the camera\nOpen77.placement.nudge({ dy = 0.05, space = \"camera\" })",
+  "inferred": false,
+  "source_line": 611,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_transform",
+   "out_of_placement_bounds"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.nudge",
+  "route_id": "Open77.placement.nudge"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "setOptions",
+  "handler": "LuaPlacementSetOptions",
+  "summary": "Changes the session options while it runs.",
+  "description": "Client-only; requires `player.placement`. Takes the same keys as `begin`. A smaller tether re-clamps the current pose. Options (all optional): `collision` (default `false`), `freezePosition` (`true`), `freezeRotation` (`false`), `zeroGravity` (`true`), `preserveAnimation` (`true`), `visualOnly` (`false`), `maxDistance` (3 m, clamped to 0.25-10) and `maxVerticalOffset` (2 m, clamped to 0.25-5). An unknown key, a wrong type or a non-finite number is refused with `invalid_options`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [
+   {
+    "name": "options",
+    "type": "table",
+    "optional": false,
+    "default": null
+   }
+  ],
+  "returns": [
+   "true, state on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Lock the camera while fine-tuning the pose\nOpen77.placement.setOptions({ freezeRotation = true })",
+  "inferred": false,
+  "source_line": 666,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource",
+   "invalid_options"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.setOptions",
+  "route_id": "Open77.placement.setOptions"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "resetOrigin",
+  "handler": "LuaPlacementResetOrigin",
+  "summary": "Puts the held player back on the session origin without ending the session.",
+  "description": "Client-only; requires `player.placement`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "true, state on success",
+   "false, reason on failure"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "-- Start the adjustment over\nOpen77.placement.resetOrigin()",
+  "inferred": false,
+  "source_line": 690,
+  "permissions": [
+   "player.placement"
+  ],
+  "reasons": [
+   "permission_denied:player.placement",
+   "placement_not_active",
+   "placement_owned_by_another_resource"
+  ],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.resetOrigin",
+  "route_id": "Open77.placement.resetOrigin"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "getState",
+  "handler": "LuaPlacementGetState",
+  "summary": "Returns the current placement session state, or nil when none is active.",
+  "description": "Client-only; no permission required. The state table holds `active`, the effective options, `origin {x,y,z,yaw}`, `current {x,y,z,yaw,pitch,roll}`, `offset`, `distance`, `maxDistance` and `maxVerticalOffset`.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "state table, or nil"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "local s = Open77.placement.getState()\nif s then print((\"%.2f m from origin\"):format(s.distance)) end",
+  "inferred": false,
+  "source_line": 711,
+  "permissions": [],
+  "reasons": [],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.getState",
+  "route_id": "Open77.placement.getState"
+ },
+ {
+  "namespace": "Open77.placement",
+  "name": "isActive",
+  "handler": "LuaPlacementIsActive",
+  "summary": "Reports whether a placement session is active on this client.",
+  "description": "Client-only; no permission required. Answers for any resource's session, not only yours.\n\nSee [Local player collision & RP smart placement](/docs/player-placement).",
+  "params": [],
+  "returns": [
+   "boolean"
+  ],
+  "api_set": "game",
+  "runtime": "client",
+  "source": "PlacementBindings.inl",
+  "example": "if Open77.placement.isActive() then return end -- the player is already being placed",
+  "inferred": false,
+  "source_line": 729,
+  "permissions": [],
+  "reasons": [],
+  "since": "2.50.0-unstable+op77.270",
+  "constant": false,
+  "qualified": "Open77.placement.isActive",
+  "route_id": "Open77.placement.isActive"
  }
 ]

@@ -105,6 +105,8 @@ Open77.pauseMenu = Open77.pauseMenu or {}
 Open77.perspective = Open77.perspective or {}
 ---@class Open77.photoMode
 Open77.photoMode = Open77.photoMode or {}
+---@class Open77.placement
+Open77.placement = Open77.placement or {}
 ---@class Open77.playerInteractions
 Open77.playerInteractions = Open77.playerInteractions or {}
 ---@class Open77.players
@@ -507,6 +509,18 @@ function IsDuplicityVersion() end
 ---@return any boolean boolean, or nil, reason
 function IsPlayerAiming(playerId) end
 
+--- Global alias of `Open77.players.isCollisionEnabled`.
+---
+--- Client-only; no permission required. Returns the effective state: `false` while any resource holds a collision claim or a placement session disables collision.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: unexpected_arguments
+---@return any enabled enabled, or false
+---@return any reason reason on failure
+function IsPlayerCollisionEnabled() end
+
 --- Crouched locomotion state.
 ---
 --- Requires players.read. Omit playerId to query the local network player. Remote players must be streamed and presentation-ready; swimming/diving are local-only and return nil, state_not_replicated remotely. Unavailable is not false. Read-only, without advancing replication counters. See player-utilities.md.
@@ -870,6 +884,22 @@ function Screen2DPointTo3DSpace(x, y, maxDistance) end
 ---@param seconds number
 ---@return any true true, or failure, reason
 function SeekSound(id, seconds) end
+
+--- Global alias of `Open77.players.setCollisionEnabled`.
+---
+--- Client-only; requires `player.placement`. `false` adds a disable claim owned by your resource and `true` drops only your claim: collision stays off while any resource holds a claim or an active placement session runs with `collision = false`. The second return value is the effective state after the call, so a resource releasing its claim knows whether another one still holds collision off.
+---
+--- Only the components that push the body (colliders, repellers, crowd bumpers) are toggled. Triggers, zones, elevators, NPC aim traces and the body destruction trigger keep working. Gravity is untouched: the player still falls, jumps and lands, and movement still cancels RP animations. Zero gravity and animation protection belong to an active `Open77.placement` session. Claims are dropped when the resource stops or reloads.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, expected_boolean, resource_not_running
+---@param enabled boolean
+---@return any true true on success, otherwise false
+---@return any effectiveEnabled effectiveEnabled, or the reason for the refusal
+function SetPlayerCollisionEnabled(enabled) end
 
 --- FiveM-style alias for `Open77.kvp.set`.
 ---
@@ -5546,6 +5576,175 @@ function Open77.photoMode.open() end
 ---@return any reason reason for the refusal
 function Open77.photoMode.setEnabled(enabled) end
 
+--- Starts a placement session and records the current standing pose as its origin.
+---
+--- Client-only; requires `player.placement`. Captures the player's position and body facing as `origin`, then holds the body for precise positioning. Only one resource may own a session; calling `begin` again on your own live session keeps the original origin. Options (all optional): `collision` (default `false`), `freezePosition` (`true`), `freezeRotation` (`false`), `zeroGravity` (`true`), `preserveAnimation` (`true`), `visualOnly` (`false`), `maxDistance` (3 m, clamped to 0.25-10) and `maxVerticalOffset` (2 m, clamped to 0.25-5). An unknown key, a wrong type or a non-finite number is refused with `invalid_options`. The state table holds `active`, the effective options, `origin {x,y,z,yaw}`, `current {x,y,z,yaw,pitch,roll}`, `offset`, `distance`, `maxDistance` and `maxVerticalOffset`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, resource_not_running, player_not_ready, player_dead, player_in_vehicle, placement_owned_by_another_resource, invalid_options
+---@param options? table
+---@return any true true, state on success
+---@return any false false, reason on failure
+function Open77.placement.begin(options) end
+
+--- Ends the placement session and returns the player to the origin.
+---
+--- Client-only; requires `player.placement`. Same as `stop({ restoreOrigin = true })`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource
+---@return any true true on success
+---@return any false false, reason on failure
+function Open77.placement.cancel() end
+
+--- Alias of `Open77.placement.stop`.
+---
+--- Client-only; requires `player.placement`. `end` is a Lua keyword, so it must be called as `Open77.placement['end']`; prefer `stop`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource
+---@param options? table
+---@return any true true on success
+---@return any false false, reason on failure
+function Open77.placement.end(options) end
+
+--- Returns the current placement session state, or nil when none is active.
+---
+--- Client-only; no permission required. The state table holds `active`, the effective options, `origin {x,y,z,yaw}`, `current {x,y,z,yaw,pitch,roll}`, `offset`, `distance`, `maxDistance` and `maxVerticalOffset`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Since: 2.50.0-unstable+op77.270
+---@return any state state table, or nil
+function Open77.placement.getState() end
+
+--- Reports whether a placement session is active on this client.
+---
+--- Client-only; no permission required. Answers for any resource's session, not only yours.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Since: 2.50.0-unstable+op77.270
+---@return any boolean boolean
+function Open77.placement.isActive() end
+
+--- Shifts the held player by a small offset, in local, camera or world space.
+---
+--- Client-only; requires `player.placement`. Positional form `nudge(dx, dy, dz, dyaw?, dpitch?, droll?, space?)` or table form `nudge({ dx, dy, dz, dyaw, dpitch, droll, space, clamp })`. `space` is `'local'` (default: +y forward, +x right from the current yaw), `'camera'` (camera forward/right flattened onto the ground) or `'world'`. The move is clamped to the tether unless `clamp = false`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_transform, out_of_placement_bounds
+---@param dx any
+---@param dy? number
+---@param dz? number
+---@param dyaw? number
+---@param dpitch? number
+---@param droll? number
+---@param space? string
+---@return any true true, state, clamped on success
+---@return any false false, reason on failure
+function Open77.placement.nudge(dx, dy, dz, dyaw, dpitch, droll, space) end
+
+--- Puts the held player back on the session origin without ending the session.
+---
+--- Client-only; requires `player.placement`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource
+---@return any true true, state on success
+---@return any false false, reason on failure
+function Open77.placement.resetOrigin() end
+
+--- Changes the session options while it runs.
+---
+--- Client-only; requires `player.placement`. Takes the same keys as `begin`. A smaller tether re-clamps the current pose. Options (all optional): `collision` (default `false`), `freezePosition` (`true`), `freezeRotation` (`false`), `zeroGravity` (`true`), `preserveAnimation` (`true`), `visualOnly` (`false`), `maxDistance` (3 m, clamped to 0.25-10) and `maxVerticalOffset` (2 m, clamped to 0.25-5). An unknown key, a wrong type or a non-finite number is refused with `invalid_options`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_options
+---@param options table
+---@return any true true, state on success
+---@return any false false, reason on failure
+function Open77.placement.setOptions(options) end
+
+--- Moves the held player to a world position inside the session tether.
+---
+--- Client-only; requires `player.placement`. `clamp` defaults to `true`; with `false` an out-of-tether position is refused with `out_of_placement_bounds`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_transform, out_of_placement_bounds
+---@param x number
+---@param y number
+---@param z number
+---@param clamp? boolean
+---@return any true true, state, clamped on success
+---@return any false false, reason on failure
+function Open77.placement.setPosition(x, y, z, clamp) end
+
+--- Sets the held player's facing.
+---
+--- Client-only; requires `player.placement`. `yaw` is normalised to [-180, 180], `pitch` clamped to [-89, 89] and `roll` to [-180, 180].
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_transform
+---@param yaw number
+---@param pitch? number
+---@param roll? number
+---@return any true true, state on success
+---@return any false false, reason on failure
+function Open77.placement.setRotation(yaw, pitch, roll) end
+
+--- Moves and rotates the held player in one call, inside the session tether.
+---
+--- Client-only; requires `player.placement`. Keys: `x`, `y`, `z` or `position = {x,y,z}`, `yaw`, `pitch`, `roll`, and `clamp` (default `true`). With `clamp = true` a target outside `maxDistance` / `maxVerticalOffset` is pulled back onto the tether and the third return value is `true`; with `clamp = false` it is refused with `out_of_placement_bounds`.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_transform, out_of_placement_bounds
+---@param transform table
+---@return any true true, state, clamped on success
+---@return any false false, reason on failure
+function Open77.placement.setTransform(transform) end
+
+--- Ends the placement session, keeping the final position only if it is reachable.
+---
+--- Client-only; requires `player.placement`. With `{ restoreOrigin = true }` the player returns to the origin. Otherwise the final position is kept only when a body could have reached it: no wall, door, floor or terrain between the origin and the final position at knee and chest height, and ground within 2.5 m below. An unreachable position sends the player back to the origin. `Open77.placement['end']` is the same function.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, placement_not_active, placement_owned_by_another_resource, invalid_options
+---@param options? table
+---@return any true true on success
+---@return any false false, reason on failure
+function Open77.placement.stop(options) end
+
 --- Queue acceptance of the local player's offered invitation.
 ---
 --- Declare dependency 'open77_player_interactions >=1.0.0'. This is an asynchronous resource-export facade: call from a managed coroutine and await the Promise; nil plus reason indicates dispatch/rejection. No presentation capability is required for consumers. Resolving a request ID means queued, not accepted by the server. Observe onPlayerInteractionResult or result(requestId), then lifecycle state events.
@@ -5899,6 +6098,18 @@ function Open77.players.getVehicleSeat(playerId) end
 ---@return any boolean boolean, or nil, reason
 function Open77.players.isAiming(playerId) end
 
+--- Reads whether the local player's push-back collision is currently on.
+---
+--- Client-only; no permission required. Returns the effective state: `false` while any resource holds a collision claim or a placement session disables collision.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: unexpected_arguments
+---@return any enabled enabled, or false
+---@return any reason reason on failure
+function Open77.players.isCollisionEnabled() end
+
 --- Crouched locomotion state.
 ---
 --- Requires players.read. Omit playerId to query the local network player. Remote players must be streamed and presentation-ready; swimming/diving are local-only and return nil, state_not_replicated remotely. Unavailable is not false. Read-only, without advancing replication counters. See player-utilities.md.
@@ -6160,6 +6371,22 @@ function Open77.players.nearby(radius, options) end
 --- Since: 2.31.13+op77.63
 ---@return any true true, or false, reason
 function Open77.players.resetControls() end
+
+--- Turns the local player's push-back collision off or back on for the calling resource.
+---
+--- Client-only; requires `player.placement`. `false` adds a disable claim owned by your resource and `true` drops only your claim: collision stays off while any resource holds a claim or an active placement session runs with `collision = false`. The second return value is the effective state after the call, so a resource releasing its claim knows whether another one still holds collision off.
+---
+--- Only the components that push the body (colliders, repellers, crowd bumpers) are toggled. Triggers, zones, elevators, NPC aim traces and the body destruction trigger keep working. Gravity is untouched: the player still falls, jumps and lands, and movement still cancels RP animations. Zero gravity and animation protection belong to an active `Open77.placement` session. Claims are dropped when the resource stops or reloads.
+---
+--- See [Local player collision & RP smart placement](/docs/player-placement).
+---
+--- Permissions: player.placement
+--- Since: 2.50.0-unstable+op77.270
+--- Reasons: permission_denied:player.placement, expected_boolean, resource_not_running
+---@param enabled boolean
+---@return any true true on success, otherwise false
+---@return any effectiveEnabled effectiveEnabled, or the reason for the refusal
+function Open77.players.setCollisionEnabled(enabled) end
 
 --- Allows or denies native vehicle drive-by for the local player.
 ---
